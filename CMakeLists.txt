@@ -10,7 +10,10 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 add_compile_options(
-  $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall -Wextra -Wpedantic -Wconversion>
+  $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall>
+  $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wextra>
+  $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wpedantic>
+  $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wconversion>
 )
 
 set(SEARCH_ENGINE_HEADERS
@@ -19,7 +22,10 @@ set(SEARCH_ENGINE_HEADERS
   include/search_engine/index/index_builder.hpp
   include/search_engine/index/inverted_index.hpp
   include/search_engine/parser/document_parser.hpp
+  include/search_engine/ranking/bm25_ranker.hpp
+  include/search_engine/ranking/search_result.hpp
   include/search_engine/ranking/tfidf_ranker.hpp
+  include/search_engine/ranking/top_k.hpp
   include/search_engine/search/query_engine.hpp
   include/search_engine/storage/index_storage.hpp
   include/search_engine/tokenizer/tokenizer.hpp
@@ -33,6 +39,7 @@ set(SEARCH_ENGINE_SOURCES
   src/index/index_builder.cpp
   src/index/inverted_index.cpp
   src/parser/document_parser.cpp
+  src/ranking/bm25_ranker.cpp
   src/ranking/tfidf_ranker.cpp
   src/search/query_engine.cpp
   src/storage/index_storage.cpp

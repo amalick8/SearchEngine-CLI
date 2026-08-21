@@ -59,6 +59,14 @@ std::size_t InvertedIndex::totalDocuments() const {
 
 std::size_t InvertedIndex::totalIndexedWords() const { return total_indexed_words_; }
 
+double InvertedIndex::averageDocumentLength() const {
+  const auto document_count = totalDocuments();
+  if (document_count == 0) {
+    return 0.0;
+  }
+  return static_cast<double>(total_indexed_words_) / static_cast<double>(document_count);
+}
+
 IndexStats InvertedIndex::stats() const {
   IndexStats stats;
   stats.total_documents = totalDocuments();

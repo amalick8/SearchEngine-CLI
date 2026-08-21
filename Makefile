@@ -8,6 +8,7 @@ CORE_SRCS := \
 	src/index/index_builder.cpp \
 	src/index/inverted_index.cpp \
 	src/parser/document_parser.cpp \
+	src/ranking/bm25_ranker.cpp \
 	src/ranking/tfidf_ranker.cpp \
 	src/search/query_engine.cpp \
 	src/storage/index_storage.cpp \

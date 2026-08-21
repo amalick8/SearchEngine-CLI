@@ -67,6 +67,15 @@ std::filesystem::path parseIndexPath(const std::vector<std::string> &args) {
   return kDefaultIndex;
 }
 
+RankingMethod parseRankingMethod(const std::vector<std::string> &args) {
+  for (std::size_t i = 0; i + 1 < args.size(); ++i) {
+    if (args[i] == "--rank") {
+      return args[i + 1] == "tfidf" ? RankingMethod::TfIdf : RankingMethod::Bm25;
+    }
+  }
+  return RankingMethod::Bm25;
+}
+
 } // namespace
 
 int CommandLine::run(const std::vector<std::string> &args) const {
@@ -101,7 +110,7 @@ int CommandLine::run(const std::vector<std::string> &args) const {
         throw std::runtime_error("search requires a query");
       }
       const auto index = IndexStorage::load(parseIndexPath(args));
-      const auto response = QueryEngine(index).search(args[1], parseTopK(args));
+      const auto response = QueryEngine(index).search(args[1], parseTopK(args), parseRankingMethod(args));
       std::cout << "Query Time: " << response.elapsed.count() << "us\n\n";
       for (std::size_t i = 0; i < response.results.size(); ++i) {
         const auto &result = response.results[i];
@@ -153,12 +162,16 @@ int CommandLine::run(const std::vector<std::string> &args) const {
 
     if (command == "benchmark") {
       std::size_t max_files = 10000;
+      std::size_t queries_per_size = 500;
       for (std::size_t i = 1; i + 1 < args.size(); ++i) {
         if (args[i] == "--max-files") {
           max_files = static_cast<std::size_t>(std::stoul(args[i + 1]));
         }
+        if (args[i] == "--queries") {
+          queries_per_size = static_cast<std::size_t>(std::stoul(args[i + 1]));
+        }
       }
-      const auto report = BenchmarkRunner{}.run("benchmark_data", max_files);
+      const auto report = BenchmarkRunner{}.run("benchmark_data", max_files, queries_per_size);
       std::cout << report;
       std::ofstream out("benchmark_report.txt");
       out << report;
@@ -183,12 +196,12 @@ void CommandLine::printHelp() {
   std::cout << "SearchEngine-CLI\n\n";
   std::cout << "Commands:\n";
   std::cout << "  search-engine build <dir> [--threads N]\n";
-  std::cout << "  search-engine search <query> [--top K] [--index path]\n";
+  std::cout << "  search-engine search <query> [--top K] [--index path] [--rank bm25|tfidf]\n";
   std::cout << "  search-engine suggest <prefix> [--top K] [--index path]\n";
   std::cout << "  search-engine stats [--index path]\n";
   std::cout << "  search-engine save <index.bin>\n";
   std::cout << "  search-engine load <index.bin>\n";
-  std::cout << "  search-engine benchmark [--max-files N]\n";
+  std::cout << "  search-engine benchmark [--max-files N] [--queries N]\n";
   std::cout << "  search-engine clear\n";
 }
 

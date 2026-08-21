@@ -1,8 +1,8 @@
 #include "search_engine/ranking/tfidf_ranker.hpp"
 
-#include <algorithm>
+#include "search_engine/ranking/top_k.hpp"
+
 #include <cmath>
-#include <queue>
 #include <unordered_set>
 
 namespace search_engine {
@@ -50,17 +50,12 @@ std::vector<SearchResult> TfidfRanker::rank(const std::vector<std::string> &term
     }
   }
 
-  std::sort(results.begin(), results.end(), [](const SearchResult &lhs, const SearchResult &rhs) {
+  return selectTopK(std::move(results), top_k, [](const SearchResult &lhs, const SearchResult &rhs) {
     if (lhs.score == rhs.score) {
       return lhs.metadata.path < rhs.metadata.path;
     }
     return lhs.score > rhs.score;
   });
-
-  if (results.size() > top_k) {
-    results.resize(top_k);
-  }
-  return results;
 }
 
 } // namespace search_engine

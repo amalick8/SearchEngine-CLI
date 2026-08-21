@@ -1,17 +1,12 @@
 #pragma once
 
 #include "search_engine/index/inverted_index.hpp"
+#include "search_engine/ranking/search_result.hpp"
 
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 namespace search_engine {
-
-struct SearchResult {
-  DocumentMetadata metadata;
-  double score = 0.0;
-};
 
 class TfidfRanker {
 public:

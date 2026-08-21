@@ -36,6 +36,7 @@ public:
   std::size_t documentFrequency(const std::string &term) const;
   std::size_t totalDocuments() const;
   std::size_t totalIndexedWords() const;
+  double averageDocumentLength() const;
   IndexStats stats() const;
 
   void reserve(std::size_t documents_hint);

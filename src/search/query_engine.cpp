@@ -1,5 +1,7 @@
 #include "search_engine/search/query_engine.hpp"
 
+#include "search_engine/ranking/bm25_ranker.hpp"
+#include "search_engine/ranking/tfidf_ranker.hpp"
 #include "search_engine/util/timer.hpp"
 
 #include <algorithm>
@@ -93,12 +95,16 @@ std::vector<DocumentId> QueryEngine::candidateDocuments(const ParsedQuery &query
   return candidates;
 }
 
-QueryResponse QueryEngine::search(const std::string &raw_query, std::size_t top_k) const {
+QueryResponse QueryEngine::search(const std::string &raw_query, std::size_t top_k, RankingMethod method) const {
   Timer timer;
   QueryResponse response;
   response.query = parseQuery(raw_query);
   const auto candidates = candidateDocuments(response.query);
-  response.results = TfidfRanker(index_).rank(response.query.terms, candidates, top_k);
+  if (method == RankingMethod::TfIdf) {
+    response.results = TfidfRanker(index_).rank(response.query.terms, candidates, top_k);
+  } else {
+    response.results = Bm25Ranker(index_).rank(response.query.terms, candidates, top_k);
+  }
   response.elapsed = timer.elapsed<std::chrono::microseconds>();
   return response;
 }
